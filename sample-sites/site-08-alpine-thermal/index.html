@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Alpine Thermal — Mineral Bathhouse · Vals</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500&family=DM+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #EBF0F2; --surface: #DCE4E8; --ink: #1F2933; --muted: #52606D;
+      --accent: #2C7A7B; --accent-ink: #FFFFFF; --line: rgba(31,41,51,0.14);
+      --font-display: 'Cormorant Garamond', Georgia, serif; --font-sans: 'DM Sans', sans-serif;
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); color: var(--ink); overflow-x: clip; -webkit-font-smoothing: antialiased; }
+    body { font-family: var(--font-sans); background: var(--bg); color: var(--ink); line-height: 1.6; overflow-x: clip; }
+    img { display: block; width: 100%; height: 100%; object-fit: cover; }
+    a { color: inherit; text-decoration: none; }
+    button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+    .eyebrow { font-size: 0.72rem; letter-spacing: 0.16em; text-transform: uppercase; color: var(--muted); }
+    .back-pill { font-size: 0.72rem; letter-spacing: 0.12em; text-transform: uppercase; border: 1px solid var(--line); padding: 7px 14px; border-radius: 999px; transition: 0.25s; }
+    .back-pill:hover { border-color: var(--ink); background: var(--ink); color: var(--bg); }
+    .btn-accent { display: inline-flex; align-items: center; gap: 8px; padding: 11px 22px; border-radius: 999px; background: var(--accent); color: var(--accent-ink); font-size: 0.76rem; letter-spacing: 0.1em; text-transform: uppercase; transition: transform 0.25s var(--ease); }
+    .btn-accent:hover { transform: translateY(-2px); }
+    [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 0.8s var(--ease), transform 0.8s var(--ease); }
+    [data-reveal].is-visible { opacity: 1; transform: translateY(0); }
+
+    /* Shared Pro Inquiry & Footer & Modal */
+    .pro-inquiry { padding: clamp(56px, 8vw, 110px) 4vw; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1fr 1.1fr; gap: 48px; align-items: start; }
+    .pro-inquiry h2 { font-family: var(--font-display); font-size: clamp(2.2rem, 4.5vw, 3.8rem); font-weight: 400; line-height: 1.02; margin: 12px 0 16px; }
+    .pro-form { display: grid; gap: 18px; }
+    .pro-field { display: flex; flex-direction: column; gap: 6px; }
+    .pro-field label { font-size: 0.7rem; letter-spacing: 0.14em; text-transform: uppercase; color: var(--muted); }
+    .pro-field input, .pro-field select { background: transparent; border: none; border-bottom: 1px solid var(--line); padding: 11px 0; color: var(--ink); font: inherit; outline: none; }
+    .pro-field input:focus, .pro-field select:focus { border-bottom-color: var(--accent); }
+    .pro-status { font-size: 0.88rem; color: var(--accent); min-height: 1.3em; }
+    .pro-footer { padding: 48px 4vw 32px; border-top: 1px solid var(--line); display: grid; grid-template-columns: 1.4fr 1fr 1fr auto; gap: 24px; align-items: end; font-size: 0.86rem; color: var(--muted); }
+    .pro-footer strong { display: block; color: var(--ink); font-family: var(--font-display); font-size: 1.4rem; font-weight: 400; margin-bottom: 6px; }
+    .pro-modal { position: fixed; inset: 0; z-index: 950; background: rgba(10,10,10,0.65); backdrop-filter: blur(8px); display: none; align-items: center; justify-content: center; padding: 24px; }
+    .pro-modal.is-open { display: flex; }
+    .pro-modal__card { background: var(--bg); color: var(--ink); border: 1px solid var(--line); border-radius: 14px; max-width: 740px; width: 100%; overflow: hidden; display: grid; grid-template-columns: 1fr 1.1fr; }
+    .pro-modal__img { min-height: 300px; }
+    .pro-modal__body { padding: 32px; display: flex; flex-direction: column; justify-content: space-between; gap: 18px; }
+    @media(max-width:860px) { .pro-inquiry { grid-template-columns: 1fr; } .pro-footer { grid-template-columns: 1fr; } .pro-modal__card { grid-template-columns: 1fr; } }
+    
+    .a-top { position:fixed; top:0; left:0; right:0; z-index:60; display:flex; justify-content:space-between; align-items:center; padding:20px 4vw; color:#fff; mix-blend-mode:difference; }
+    .stack-chapter { position:sticky; top:0; height:100vh; display:flex; align-items:center; justify-content:center; text-align:center; color:#fff; overflow:hidden; }
+    .stack-chapter img { position:absolute; inset:0; filter:brightness(0.62); }
+    .stack-chapter__inner { position:relative; z-index:2; padding:24px; max-width:680px; }
+    .stack-chapter h2 { font-family:var(--font-display); font-size:clamp(3rem,8vw,6.8rem); font-weight:400; line-height:0.95; }
+    .pass-wrap { position:relative; z-index:5; background:var(--bg); padding:6vw 4vw; display:grid; grid-template-columns:repeat(auto-fit,minmax(240px,1fr)); gap:20px; }
+    .pass-card { background:var(--surface); padding:26px; border-radius:12px; border:1px solid var(--line); }
+    
+  
+    .site-topbar { display:flex; justify-content:space-between; align-items:center; padding:16px 4vw; border-bottom:1px solid var(--line); position:sticky; top:0; z-index:80; background:color-mix(in srgb, var(--bg) 92%, transparent); backdrop-filter:blur(12px); min-height:66px; }
+    .site-brand { font-family:var(--font-display, var(--fd)); font-size:1.35rem; font-weight:400; letter-spacing:0.03em; white-space:nowrap; }
+    .site-nav { display:flex; gap:22px; align-items:center; font-size:0.76rem; text-transform:uppercase; letter-spacing:0.09em; flex-wrap:wrap; }
+    .site-nav a { transition:color 0.2s ease; white-space:nowrap; }
+    .site-nav a:hover, .site-nav a.is-cur { color:var(--accent); font-weight:600; }
+    .site-nav .back-pill { font-size:0.7rem; letter-spacing:0.12em; border:1px solid var(--line); padding:6px 13px; border-radius:999px; color:var(--ink); font-weight:400; }
+    .site-nav .back-pill:hover { border-color:var(--ink); background:var(--ink); color:var(--bg); }
+    .site-nav .nav-cta { padding:8px 18px; border-radius:999px; background:var(--accent); color:var(--accent-ink); font-size:0.72rem; letter-spacing:0.1em; font-weight:500; }
+    .site-nav .nav-cta:hover { color:var(--accent-ink); opacity:0.9; }
+    @media(max-width:860px) { .site-nav a:not(.back-pill):not(.nav-cta):not(.is-cur) { display:none; } }
+
+  </style>
+</head>
+<body>
+
+  <header class="site-topbar">
+    <a href="./index.html" class="site-brand">ALPINE THERMAL</a>
+    <nav class="site-nav">
+      <a href="./index.html" class="is-cur">Home</a>
+      <a href="./collection.html">Thermal Baths</a>
+      <a href="./about.html">About</a>
+      <a href="./contact.html">Contact</a>
+      <a href="../index.html" class="back-pill">All 10 Sites</a>
+      <a href="./contact.html" class="nav-cta">Reserve</a>
+    </nav>
+  </header>
+
+  <section class="stack-chapter" style="background:#1F2933;">
+    <img src="../assets/nature-01.jpg" alt="Chapter 1 Stone">
+    <div class="stack-chapter__inner">
+      <p class="eyebrow" style="color:#EBF0F2;">Chapter I · 60,000 Quartzite Slabs</p>
+      <h2>Stone &amp; Silence</h2>
+    </div>
+  </section>
+
+  <section class="stack-chapter" style="background:#2C7A7B;">
+    <img src="../assets/nature-02.jpg" alt="Chapter 2 Steam">
+    <div class="stack-chapter__inner">
+      <p class="eyebrow" style="color:#EBF0F2;">Chapter II · 41°C Fire Bath</p>
+      <h2>Pine Steam</h2>
+    </div>
+  </section>
+
+  <section class="stack-chapter" style="background:#142829;">
+    <img src="../assets/arch-01.jpg" alt="Chapter 3 Glacier">
+    <div class="stack-chapter__inner">
+      <p class="eyebrow" style="color:#EBF0F2;">Chapter III · 12°C Snow Melt</p>
+      <h2>Glacier Plunge</h2>
+    </div>
+  </section>
+
+  <div style="position:relative;z-index:5;background:var(--bg);">
+    <section class="pass-wrap">
+      <div class="pass-card" data-modal-title="Thermal Circuit Pass" data-modal-meta="3 Hours · CHF 85" data-modal-desc="Access to 6 mineral pools ranging from 12°C glacier plunge to 41°C fire bath. Includes linen robe and herbal tea." data-modal-img="../assets/nature-01.jpg"><span class="eyebrow">CHF 85</span><h3 style="font-family:var(--font-display);font-size:1.7rem;margin:8px 0;">Thermal Circuit</h3><p style="color:var(--muted);font-size:0.9rem;">3-hour access to all six quartzite pools.</p></div>
+      <div class="pass-card" data-modal-title="Quartzite Sound Bath" data-modal-meta="Evening · CHF 110" data-modal-desc="Floating acoustic meditation inside the 36°C echo chamber every Thursday and Saturday at 20:30." data-modal-img="../assets/minimal-02.jpg"><span class="eyebrow">CHF 110</span><h3 style="font-family:var(--font-display);font-size:1.7rem;margin:8px 0;">Sound Bath</h3><p style="color:var(--muted);font-size:0.9rem;">Evening acoustic immersion at 36°C.</p></div>
+      <div class="pass-card" data-modal-title="Full-Day Sanctuary" data-modal-meta="Day Pass · CHF 240" data-modal-desc="Unlimited thermal access, 60-minute deep-tissue massage, and alpine broth lunch." data-modal-img="../assets/interior-01.jpg"><span class="eyebrow">CHF 240</span><h3 style="font-family:var(--font-display);font-size:1.7rem;margin:8px 0;">Full-Day Sanctuary</h3><p style="color:var(--muted);font-size:0.9rem;">Limited to 12 day guests daily.</p></div>
+    </section>
+
+  <section id="inquire" class="pro-inquiry">
+    <div data-reveal>
+      <p class="eyebrow">Direct Concierge</p>
+      <h2>Reserve Thermal Entry</h2>
+      <p style="color:var(--muted);max-width:44ch;">Silent hours are observed before 11:00 and after 19:00 across all indoor chambers.</p>
+      <div style="margin-top:24px;display:flex;gap:24px;flex-wrap:wrap;" class="eyebrow">
+        <span>baths@alpinethermal.ch</span>
+        <span>+41 81 555 0162</span>
+      </div>
+    </div>
+    <form class="pro-form" data-reveal>
+      <div class="pro-field"><label>Full Name</label><input type="text" placeholder="Elena Rostova" required></div>
+      <div class="pro-field"><label>Email</label><input type="email" placeholder="elena@company.com" required></div>
+      <div class="pro-field"><label>Selection</label><select><option>3-Hour Thermal Pass</option>
+<option>Sound Bath Evening</option>
+<option>Full-Day Sanctuary</option></select></div>
+      <button type="submit" class="btn-accent" style="justify-self:start;">Submit Request →</button>
+      <p class="pro-status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <footer class="pro-footer">
+    <div><strong>Alpine Thermal</strong><span>Thermalweg 9, 7132 Vals</span></div>
+    <div><span class="eyebrow">Hours</span><p style="margin-top:4px;">Daily · 08:00–22:00</p></div>
+    <div><span class="eyebrow">Contact</span><p style="margin-top:4px;">baths@alpinethermal.ch</p></div>
+    <a href="#" onclick="window.scrollTo({top:0,behavior:'smooth'});return false;" class="eyebrow">Top ↑</a>
+  </footer>
+
+  <div class="pro-modal" id="proModal" role="dialog" aria-modal="true">
+    <div class="pro-modal__card">
+      <div class="pro-modal__img"><img id="pmImg" src="" alt=""></div>
+      <div class="pro-modal__body">
+        <button id="pmClose" style="align-self:flex-end;" class="eyebrow">Close ×</button>
+        <div>
+          <p class="eyebrow" id="pmMeta"></p>
+          <h3 id="pmTitle" style="font-family:var(--font-display);font-size:2rem;font-weight:400;margin:8px 0 12px;"></h3>
+          <p id="pmDesc" style="color:var(--muted);font-size:0.94rem;"></p>
+        </div>
+        <a href="#inquire" class="btn-accent" onclick="document.getElementById('proModal').classList.remove('is-open')">Inquire About This →</a>
+      </div>
+    </div>
+  </div>
+</div>
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+  <script>
+    if (typeof Lenis === 'function') {
+      const lenis = new Lenis({ duration: 1.1, smoothWheel: true });
+      const raf = (t) => { lenis.raf(t); requestAnimationFrame(raf); };
+      requestAnimationFrame(raf);
+    }
+    const io = new IntersectionObserver((entries) => {
+      entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('is-visible'); io.unobserve(e.target); } });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('[data-reveal]').forEach(el => io.observe(el));
+
+    // Pro Form
+    const pf = document.querySelector('.pro-form');
+    if (pf) {
+      pf.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = pf.querySelector('input[type="text"]').value.trim() || 'Guest';
+        pf.querySelector('.pro-status').textContent = `Thank you, ${name}. Your request has been received — we will reply within 24 hours.`;
+        pf.reset();
+      });
+    }
+
+    // Pro Modal
+    const pm = document.getElementById('proModal');
+    if (pm) {
+      document.querySelectorAll('[data-modal-title]').forEach(card => {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', () => {
+          document.getElementById('pmImg').src = card.dataset.modalImg || card.querySelector('img')?.src || '';
+          document.getElementById('pmMeta').textContent = card.dataset.modalMeta || '';
+          document.getElementById('pmTitle').textContent = card.dataset.modalTitle || '';
+          document.getElementById('pmDesc').textContent = card.dataset.modalDesc || '';
+          pm.classList.add('is-open');
+        });
+      });
+      document.getElementById('pmClose').addEventListener('click', () => pm.classList.remove('is-open'));
+      pm.addEventListener('click', (e) => { if (e.target === pm) pm.classList.remove('is-open'); });
+    }
+    
+  </script>
+</body>
+</html>

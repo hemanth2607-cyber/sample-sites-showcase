@@ -1,0 +1,317 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Fernhollow — AI Automation Systems</title>
+<style>
+  @import url('https://db.onlinewebfonts.com/c/e66905e07608167a84e6ad52f638c3c6?family=Helvetica+Now+Var');
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: 'Helvetica Now Var', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+  html, body {
+    height: 100%;
+    background: #000;
+    color: #fff;
+    -webkit-font-smoothing: antialiased;
+  }
+  .bg-motion {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100vh;
+    z-index: 0;
+    pointer-events: none;
+    display: block;
+  }
+  /* Subtle readability scrim & smooth entry curtain */
+  .curtain {
+    position: fixed;
+    inset: 0;
+    background: #000;
+    z-index: 10;
+    pointer-events: none;
+    transition: opacity 0.85s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .curtain.is-clear {
+    opacity: 0;
+  }
+  .back-bar {
+    position: fixed;
+    top: 24px;
+    left: 32px;
+    right: 32px;
+    z-index: 5;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    pointer-events: none;
+  }
+  .back-bar a {
+    pointer-events: auto;
+    color: rgba(255, 255, 255, 0.82);
+    text-decoration: none;
+    font-size: 12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    padding: 8px 16px;
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    border-radius: 999px;
+    backdrop-filter: blur(8px);
+    transition: background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+  }
+  .back-bar a:hover {
+    background: #fff;
+    color: #000;
+    border-color: #fff;
+  }
+
+  .hero-section {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100vh;
+    padding: 70px 32px 32px 32px;
+    background: transparent;
+  }
+  .content-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 720px;
+  }
+  h2 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em;
+    font-size: clamp(26px, 3vw, 42px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: #fff;
+    margin: 0;
+  }
+  .fade-word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(32px);
+    transition-property: opacity, transform;
+    transition-duration: 0.7s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fade-word.is-in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+  .subtext {
+    margin-top: 24px;
+    font-size: 14px;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 260px;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.9s,
+                transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.9s;
+  }
+  .subtext.is-in {
+    opacity: 1;
+    transform: translateY(0);
+  }
+
+  @media (max-width: 900px) {
+    .hero-section {
+      padding: 90px 18px 32px 18px;
+    }
+    .back-bar {
+      left: 18px;
+      right: 18px;
+    }
+  }
+</style>
+</head>
+<body>
+  <div class="curtain" id="curtain"></div>
+
+  <canvas class="bg-motion" id="motionBg" aria-hidden="true"></canvas>
+
+  <div class="back-bar">
+    <a href="./index.html" id="backValley">← Fernhollow Valley</a>
+    <a href="../index.html">All Sites</a>
+  </div>
+
+  <section class="hero-section">
+    <div class="content-block">
+      <h2 id="headline" aria-label="WE BUILD END-TO-END AI AUTOMATION SYSTEMS."></h2>
+      <p class="subtext" id="subtext">We provide all-in-one AI automation services in one place.</p>
+    </div>
+  </section>
+
+  <script>
+    const words = "WE BUILD END-TO-END AI AUTOMATION SYSTEMS.".split(" ");
+    const headline = document.getElementById("headline");
+    const subtext = document.getElementById("subtext");
+    const curtain = document.getElementById("curtain");
+
+    words.forEach((word, i) => {
+      const span = document.createElement("span");
+      span.className = "fade-word";
+      span.textContent = word;
+      span.style.transitionDelay = (0.15 + i * 0.08).toFixed(2) + "s";
+      headline.appendChild(span);
+    });
+
+    // Smooth entry curtain + whileInView-equivalent reveal
+    window.addEventListener("load", () => {
+      requestAnimationFrame(() => {
+        curtain.classList.add("is-clear");
+        document.querySelectorAll(".fade-word").forEach((el) => el.classList.add("is-in"));
+        subtext.classList.add("is-in");
+      });
+    });
+
+    // Smooth exit back to valley
+    document.getElementById("backValley").addEventListener("click", (e) => {
+      e.preventDefault();
+      const href = e.currentTarget.getAttribute("href");
+      curtain.classList.remove("is-clear");
+      setTimeout(() => { window.location.href = href; }, 550);
+    });
+
+    // Motion-responsive WebGL fluid light-ribbon background (replaces static video)
+    (() => {
+      const canvas = document.getElementById("motionBg");
+      const gl = canvas.getContext("webgl", { antialias: true, alpha: false });
+      if (!gl) return;
+
+      const vs = `
+        attribute vec2 aPos;
+        varying vec2 vUv;
+        void main() {
+          vUv = aPos * 0.5 + 0.5;
+          gl_Position = vec4(aPos, 0.0, 1.0);
+        }
+      `;
+      const fs = `
+        precision highp float;
+        varying vec2 vUv;
+        uniform float uTime;
+        uniform vec2 uRes;
+        uniform vec2 uMouse;
+        uniform float uEnergy;
+
+        float hash(vec2 p) {
+          return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
+        }
+        float noise(vec2 p) {
+          vec2 i = floor(p);
+          vec2 f = fract(p);
+          vec2 u = f * f * (3.0 - 2.0 * f);
+          return mix(mix(hash(i), hash(i + vec2(1.0, 0.0)), u.x),
+                     mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), u.x), u.y);
+        }
+        float fbm(vec2 p) {
+          float v = 0.0;
+          float a = 0.5;
+          mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
+          for (int i = 0; i < 4; i++) {
+            v += a * noise(p);
+            p = rot * p * 2.02;
+            a *= 0.5;
+          }
+          return v;
+        }
+
+        void main() {
+          vec2 uv = (gl_FragCoord.xy - 0.5 * uRes) / min(uRes.x, uRes.y);
+          vec2 m = (uMouse - 0.5) * vec2(uRes.x / min(uRes.x, uRes.y), uRes.y / min(uRes.x, uRes.y));
+
+          float d = length(uv - m);
+          float pull = exp(-d * 2.6);
+          vec2 warped = uv + normalize(uv - m + vec2(0.0001)) * pull * (0.16 + uEnergy * 0.25);
+
+          float t = uTime * 0.22;
+          float f1 = fbm(warped * 1.9 + vec2(t, -t * 0.6));
+          float f2 = fbm(warped * 3.1 - vec2(t * 0.8, f1 * 1.4));
+          float ribbon = smoothstep(0.46, 0.53, abs(f2 - 0.5) * 2.2);
+          float glow = pow(max(0.0, 1.0 - abs(f2 - 0.5) * 3.2), 2.4);
+
+          vec3 base = vec3(0.015, 0.018, 0.028);
+          vec3 colA = vec3(0.18, 0.34, 0.52);
+          vec3 colB = vec3(0.78, 0.84, 0.92);
+          vec3 col = base + colA * glow * (0.75 + uEnergy) + colB * (1.0 - ribbon) * 0.14;
+          col += vec3(0.85, 0.88, 0.95) * pull * 0.22;
+
+          // Subtle film grain
+          col += (hash(gl_FragCoord.xy + uTime * 60.0) - 0.5) * 0.018;
+          gl_FragColor = vec4(col, 1.0);
+        }
+      `;
+
+      const comp = (type, src) => {
+        const s = gl.createShader(type);
+        gl.shaderSource(s, src);
+        gl.compileShader(s);
+        return s;
+      };
+      const prog = gl.createProgram();
+      gl.attachShader(prog, comp(gl.VERTEX_SHADER, vs));
+      gl.attachShader(prog, comp(gl.FRAGMENT_SHADER, fs));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1,-1, 1,-1, -1,1, 1,1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, "aPos");
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+
+      const uTime = gl.getUniformLocation(prog, "uTime");
+      const uRes = gl.getUniformLocation(prog, "uRes");
+      const uMouse = gl.getUniformLocation(prog, "uMouse");
+      const uEnergy = gl.getUniformLocation(prog, "uEnergy");
+
+      let mx = 0.5, my = 0.5, tx = 0.5, ty = 0.5, energy = 0;
+      window.addEventListener("pointermove", (e) => {
+        tx = e.clientX / window.innerWidth;
+        ty = 1.0 - e.clientY / window.innerHeight;
+        energy = Math.min(1.0, energy + 0.12);
+      }, { passive: true });
+      window.addEventListener("wheel", () => {
+        energy = Math.min(1.0, energy + 0.28);
+      }, { passive: true });
+
+      function resize() {
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(window.innerWidth * dpr);
+        canvas.height = Math.round(window.innerHeight * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+      window.addEventListener("resize", resize);
+      resize();
+
+      const start = performance.now();
+      function render(now) {
+        requestAnimationFrame(render);
+        mx += (tx - mx) * 0.06;
+        my += (ty - my) * 0.06;
+        energy *= 0.94;
+        gl.uniform1f(uTime, (now - start) / 1000);
+        gl.uniform2f(uRes, canvas.width, canvas.height);
+        gl.uniform2f(uMouse, mx, my);
+        gl.uniform1f(uEnergy, energy);
+        gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      }
+      requestAnimationFrame(render);
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,1319 @@
+<!doctype html>
+<html lang="en" class="js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Fernhollow — Night Valley · AI Systems · Nora Valle 3D Drum</title>
+<meta name="description" content="A regenerative design studio. Wander through a night valley of flowers that grows as you move.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Antonio:wght@400&family=Inter:wght@400;500&family=Manrope:wght@400;500&family=Montserrat:wght@500&display=swap" rel="stylesheet">
+<style>
+  @import url('https://db.onlinewebfonts.com/c/e66905e07608167a84e6ad52f638c3c6?family=Helvetica+Now+Var');
+
+  :root { --u: min(calc(100vw/1600), calc(100vh/900)); --cream: #f5efe2; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html {
+    background: #000;
+    -webkit-font-smoothing: antialiased;
+  }
+  body {
+    background: #000;
+    color: var(--cream);
+    font-family: Manrope, system-ui, sans-serif;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+
+  /* ==========================================================================
+     FIXED BACKGROUND LAYERS (Stage 1 Valley + Stage 2 Video)
+     ========================================================================== */
+  #bg-video {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 100vh;
+    object-fit: cover;
+    z-index: 0;
+    pointer-events: none;
+  }
+  #valley {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .js-canvas-container { position: absolute; inset: 0; }
+  .js-canvas-container canvas { display: block; width: 100% !important; height: 100% !important; }
+
+  /* ==========================================================================
+     STAGE 1: FERNHOLLOW HERO (100vh)
+     ========================================================================== */
+  .stage-valley {
+    position: relative;
+    height: 300vh;
+    z-index: 2;
+  }
+  .ui {
+    position: sticky;
+    top: 0;
+    width: 100%;
+    height: 100vh;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 1.6s ease;
+  }
+  .ui.on { opacity: 1; }
+  .ui a, .ui button { pointer-events: auto; }
+  .fh-header {
+    position: fixed; left: 0; right: 0; top: 0;
+    z-index: 40;
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 18px 44px;
+    background: rgba(10, 12, 11, 0.42);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid rgba(245, 239, 226, 0.12);
+    transition: background 0.35s ease, color 0.35s ease, border-color 0.35s ease;
+  }
+  .fh-header.is-light {
+    background: rgba(245, 240, 232, 0.88);
+    color: #2E2925;
+    border-bottom-color: rgba(46, 41, 37, 0.14);
+  }
+  .fh-header.is-light .pill {
+    background: #2E2925;
+    color: #F5F0E8;
+  }
+  .logo { font-size: 20px; font-weight: 500; letter-spacing: -.02em; }
+  .fh-nav {
+    display: flex; align-items: center; gap: 32px;
+    font-size: 12px; font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+  }
+  .fh-nav a:not(.pill) { transition: opacity .2s; }
+  .fh-nav a:not(.pill):hover { opacity: .6; }
+  .pill {
+    display: inline-flex; align-items: center;
+    height: 38px; padding: 0 22px;
+    border-radius: 99px; background: var(--cream); color: #151510;
+    transition: transform .25s, background .35s, color .35s;
+  }
+  .pill:hover { transform: translateY(-1px); }
+  .fh-hero {
+    position: absolute; left: 0; right: 0; top: 50%; transform: translateY(-46%);
+    display: flex; flex-direction: column; align-items: center; text-align: center;
+    transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fh-hero.is-hidden {
+    opacity: 0;
+    transform: translateY(-54%);
+    pointer-events: none;
+  }
+  .fh-hero h1 {
+    font: 400 calc(158*var(--u))/.92 Antonio, "Arial Narrow", sans-serif;
+    letter-spacing: -.012em; white-space: nowrap;
+  }
+  .cap { margin-top: calc(48*var(--u)); font-size: calc(20*var(--u)); line-height: 1.3; }
+  .go {
+    display: grid; place-items: center; margin-top: calc(34*var(--u));
+    width: calc(58*var(--u)); height: calc(58*var(--u));
+    border: 1.5px solid var(--cream); border-radius: 50%;
+    transition: background .3s, color .3s;
+  }
+  .go:hover { background: var(--cream); color: #151510; }
+  .go svg { width: calc(22*var(--u)); height: calc(22*var(--u)); fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+  .corner {
+    position: absolute; right: calc(44*var(--u)); bottom: calc(44*var(--u));
+    display: flex; align-items: center; gap: calc(18*var(--u));
+    font-size: calc(12.5*var(--u)); font-weight: 500; letter-spacing: .16em; text-transform: uppercase;
+  }
+  .corner i { width: 1px; height: calc(26*var(--u)); background: rgba(245,239,226,.45); }
+  .sound { display: grid; place-items: center; width: calc(28*var(--u)); height: calc(28*var(--u)); }
+  .sound svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  .sound .w { transition: opacity .3s; }
+  .sound[aria-pressed=false] .w { opacity: 0; }
+  .sound[aria-pressed=true] .x { opacity: 0; }
+
+  .loader {
+    position: fixed; inset: 0; z-index: 20;
+    display: grid; place-items: center; background: #000;
+    transition: opacity 1s ease; pointer-events: none;
+  }
+  .loader.gone { opacity: 0; }
+  .loader span {
+    width: calc(9*var(--u)); height: calc(9*var(--u));
+    min-width: 6px; min-height: 6px; border-radius: 50%;
+    background: var(--cream); animation: pulse 1.2s ease-in-out infinite;
+  }
+  @keyframes pulse { 50% { transform: scale(.4); opacity: .4; } }
+
+  @media (max-width: 820px) {
+    :root { --u: 1px; }
+    .fh-header { padding: 18px 18px 0; }
+    .fh-nav a:not(.pill) { display: none; }
+    .pill { height: 40px; padding: 0 18px; font-size: 12px; }
+    .fh-hero { left: 20px; right: 20px; }
+    .fh-hero h1 { font-size: clamp(64px,19vw,96px); white-space: normal; }
+    .cap { font-size: 17px; }
+    .corner { left: 20px; right: 20px; bottom: 30px; font-size: 11px; justify-content: center; }
+  }
+
+  /* ==========================================================================
+     STAGE 2: AI AUTOMATION SYSTEMS OVER FIXED VIDEO (100vh)
+     ========================================================================== */
+  .stage-ai {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    height: 100vh;
+    padding: 70px 32px 32px 32px;
+    background: transparent;
+    font-family: 'Helvetica Now Var', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  }
+  .ai-block {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    max-width: 720px;
+  }
+  .ai-block h2 {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25em;
+    font-family: 'Helvetica Now Var', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: clamp(26px, 3vw, 42px);
+    font-weight: 700;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    text-transform: uppercase;
+    color: #fff;
+    margin: 0;
+  }
+  .fade-word {
+    display: inline-block;
+    opacity: 0;
+    transform: translateY(32px);
+    transition-property: opacity, transform;
+    transition-duration: 0.7s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .fade-word.is-in { opacity: 1; transform: translateY(0); }
+  .ai-sub {
+    margin-top: 24px;
+    font-family: 'Helvetica Now Var', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+    font-size: 14px;
+    line-height: 1.65;
+    color: rgba(255, 255, 255, 0.85);
+    max-width: 260px;
+    opacity: 0;
+    transform: translateY(24px);
+    transition: opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.9s,
+                transform 0.7s cubic-bezier(0.22, 1, 0.36, 1) 0.9s;
+  }
+  .ai-sub.is-in { opacity: 1; transform: translateY(0); }
+  @media (max-width: 900px) {
+    .stage-ai { padding: 90px 18px 32px 18px; }
+  }
+
+  /* ==========================================================================
+     STAGE 3: NORA VALLE — INFINITE 3D COVER-FLOW DRUM (100vh)
+     ========================================================================== */
+  .stage-nora {
+    position: relative;
+    z-index: 3;
+    width: 100%;
+    height: 100vh;
+    background: #F5F0E8;
+    overflow: hidden;
+    font-family: 'Inter', system-ui, sans-serif;
+    touch-action: none;
+    user-select: none;
+  }
+  .nora-identity {
+    position: absolute;
+    left: 45px;
+    top: 14px;
+    z-index: 5;
+  }
+  .nora-name {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 500;
+    font-size: 15.5px;
+    letter-spacing: 0.42em;
+    line-height: 1;
+    color: #2E2925;
+    padding-top: 1px;
+    text-transform: uppercase;
+  }
+  .nora-links {
+    display: flex;
+    gap: 28px;
+    margin-top: 17px;
+  }
+  .nora-links a {
+    font-family: 'Inter', sans-serif;
+    font-weight: 400;
+    font-size: 15.2px;
+    line-height: 1;
+    letter-spacing: -0.005em;
+    color: #665650;
+    text-decoration: none;
+    transition: color 0.3s ease;
+  }
+  .nora-links a:hover { color: #2E2925; }
+  .js .nora-name, .js .nora-links a { opacity: 0; transform: translateY(10px); }
+  .js.ready .nora-name {
+    opacity: 1; transform: translateY(0);
+    transition: opacity 1s cubic-bezier(.22,.61,.36,1), transform 1s cubic-bezier(.22,.61,.36,1);
+  }
+  .js.ready .nora-links a {
+    opacity: 1; transform: translateY(0);
+    transition: opacity 1s cubic-bezier(.22,.61,.36,1), transform 1s cubic-bezier(.22,.61,.36,1), color 0.3s ease;
+  }
+  .js.ready .nora-links a:nth-child(1) { transition-delay: 0.08s, 0.08s, 0s; }
+  .js.ready .nora-links a:nth-child(2) { transition-delay: 0.16s, 0.16s, 0s; }
+  .js.ready .nora-links a:nth-child(3) { transition-delay: 0.24s, 0.24s, 0s; }
+
+  .nora-stage {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    overflow: hidden;
+    cursor: grab;
+  }
+  .nora-stage:active { cursor: grabbing; }
+  .nora-stage canvas { display: block; width: 100%; height: 100%; }
+
+  .css-drum-root, .css-drum-rot { position: absolute; width: 0; height: 0; transform-style: preserve-3d; }
+  .css-face { position: absolute; backface-visibility: hidden; background-color: #B9AEA2; background-repeat: no-repeat; }
+  .css-caption { position: absolute; font-family: 'Inter', sans-serif; font-weight: 400; color: #6E655E; line-height: 1; letter-spacing: 0.01em; white-space: nowrap; pointer-events: none; }
+
+  .nora-spotlight {
+    position: absolute;
+    left: 45px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 5;
+    max-width: 340px;
+    pointer-events: none;
+    transition: opacity 0.28s ease, transform 0.28s ease;
+  }
+  .nora-connector {
+    position: absolute;
+    left: 405px;
+    top: 50%;
+    height: 1px;
+    background: linear-gradient(90deg, rgba(46, 41, 37, 0.22), rgba(46, 41, 37, 0.65));
+    z-index: 5;
+    pointer-events: none;
+    transform-origin: left center;
+    transition: opacity 0.25s ease, width 0.2s ease;
+  }
+  .nora-connector::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    top: -3px;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    border: 1.5px solid #2E2925;
+    background: #F5F0E8;
+  }
+  .nora-connector::after {
+    content: "";
+    position: absolute;
+    right: -4px;
+    top: -4px;
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #2E2925;
+    box-shadow: 0 0 0 4px rgba(46, 41, 37, 0.14);
+  }
+  @media (max-width: 980px) {
+    .nora-connector { display: none; }
+  }
+  .nora-spotlight.is-switching {
+    opacity: 0.35;
+    transform: translateY(calc(-50% + 6px));
+  }
+  .nora-spotlight__eyebrow {
+    font-size: 11px;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: #6E655E;
+    margin-bottom: 10px;
+  }
+  .nora-spotlight__title {
+    font-family: 'Montserrat', sans-serif;
+    font-weight: 500;
+    font-size: clamp(22px, 2.4vw, 32px);
+    line-height: 1.1;
+    color: #2E2925;
+    margin-bottom: 12px;
+  }
+  .nora-spotlight__desc {
+    font-size: 14px;
+    line-height: 1.6;
+    color: #665650;
+    margin-bottom: 18px;
+  }
+  .nora-spotlight__link {
+    display: inline-block;
+    pointer-events: auto;
+    font-size: 12px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: #2E2925;
+    border-bottom: 1px solid rgba(46, 41, 37, 0.35);
+    padding-bottom: 3px;
+    transition: border-color 0.25s ease;
+  }
+  .nora-spotlight__link:hover { border-color: #2E2925; }
+
+  .site-footer {
+    position: relative;
+    z-index: 4;
+    background: #2E2925;
+    color: #F5F0E8;
+    padding: 56px 45px 36px;
+    border-top: 1px solid rgba(245, 239, 226, 0.14);
+    font-family: 'Inter', system-ui, sans-serif;
+  }
+  .site-footer__grid {
+    display: grid;
+    grid-template-columns: 1.4fr 1fr 1fr auto;
+    gap: 32px;
+    align-items: start;
+  }
+  .site-footer__title {
+    font-family: 'Montserrat', sans-serif;
+    font-size: 14px;
+    letter-spacing: 0.34em;
+    text-transform: uppercase;
+    margin-bottom: 12px;
+  }
+  .site-footer__copy {
+    font-size: 13px;
+    color: rgba(245, 239, 226, 0.68);
+    max-width: 34ch;
+    line-height: 1.6;
+  }
+  .site-footer__col {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    font-size: 13px;
+  }
+  .site-footer__col span {
+    font-size: 11px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: rgba(245, 239, 226, 0.5);
+    margin-bottom: 4px;
+  }
+  .site-footer__col a {
+    color: rgba(245, 239, 226, 0.84);
+    transition: color 0.2s ease;
+  }
+  .site-footer__col a:hover { color: #fff; }
+  .site-footer__bottom {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px solid rgba(245, 239, 226, 0.12);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 12px;
+    font-size: 12px;
+    color: rgba(245, 239, 226, 0.55);
+  }
+  @media (max-width: 820px) {
+    .site-footer { padding: 40px 20px 28px; }
+    .site-footer__grid { grid-template-columns: 1fr; }
+  }
+  .nora-cartoon {
+    position: absolute;
+    right: calc(29.24% + 220px);
+    top: 19%;
+    z-index: 6;
+    pointer-events: none;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    animation: cartoonBob 2.8s ease-in-out infinite;
+  }
+  .nora-cartoon__bubble {
+    background: #FFFDF8;
+    color: #2E2925;
+    border: 2px solid #2E2925;
+    border-radius: 18px 18px 4px 18px;
+    padding: 10px 15px;
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 12.5px;
+    font-weight: 500;
+    line-height: 1.35;
+    max-width: 190px;
+    box-shadow: 3px 3px 0 #2E2925;
+    transform: rotate(-3deg);
+  }
+  .nora-cartoon__arrow {
+    width: 44px;
+    height: 32px;
+    flex-shrink: 0;
+  }
+  @keyframes cartoonBob {
+    0%, 100% { transform: translateY(0px); }
+    50% { transform: translateY(-6px); }
+  }
+  @media (max-width: 980px) {
+    .nora-cartoon { display: none; }
+  }
+  @media (max-width: 820px) and (orientation: portrait) {
+    .nora-identity { left: 20px; top: 22px; }
+    .nora-name { font-size: 14px; letter-spacing: 0.38em; }
+    .nora-links { gap: 22px; margin-top: 16px; }
+    .nora-links a { font-size: 14px; }
+    .nora-stage { top: 92px; }
+    .nora-spotlight { left: 20px; right: 20px; top: auto; bottom: 18px; transform: none; max-width: none; background: rgba(245,240,232,0.88); backdrop-filter: blur(8px); padding: 14px; border-radius: 10px; }
+    .nora-spotlight.is-switching { transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .loader span { animation: none; }
+    .js .nora-name, .js .nora-links a { opacity: 1; transform: none; transition: none; }
+  }
+</style>
+</head>
+<body>
+
+  <!-- Fixed Background Video (Stage 2) -->
+  <video id="bg-video" autoplay muted loop playsinline>
+    <source src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260514_135830_bb6491d1-9b66-4aec-9722-13b4dfe3fb46.mp4" type="video/mp4">
+  </video>
+
+  <!-- Fixed Three.js Night Valley (Stage 1 background, fades smoothly on scroll) -->
+  <div id="valley" aria-hidden="true"><div class="js-canvas-container"></div></div>
+
+  <!-- Proper Fixed Navbar (adapts to light/dark stage) -->
+  <header class="fh-header" id="mainHeader">
+    <a class="logo" href="#stage-valley" aria-label="Fernhollow">Fernhollow</a>
+    <nav class="fh-nav" aria-label="Main">
+      <a href="#stage-valley">Valley</a>
+      <a href="#stage-ai">AI Systems</a>
+      <a href="#stage-nora">3D Index</a>
+      <a href="#site-footer">Directory</a>
+      <a class="pill" href="./site-01-atelier-vesper/contact.html">Let’s talk</a>
+    </nav>
+  </header>
+
+  <!-- STAGE 1: FERNHOLLOW HERO (Extended 300vh scroll with 3 cross-fading text chapters) -->
+  <section class="stage-valley" id="stage-valley">
+    <div class="ui" id="ui">
+      <div class="fh-hero" data-beat="0">
+        <h1>Grown, not built.</h1>
+        <p class="cap">Rooted in nature.<br>Built for what’s next.</p>
+      </div>
+      <div class="fh-hero is-hidden" data-beat="1">
+        <h1>Living systems.</h1>
+        <p class="cap">Crafted to breathe, adapt,<br>and bloom with time.</p>
+      </div>
+      <div class="fh-hero is-hidden" data-beat="2">
+        <h1>Quiet intelligence.</h1>
+        <p class="cap">Where ecological craft<br>meets digital architecture.</p>
+      </div>
+      <div class="corner">
+        <span>Scroll to wander</span><i></i>
+        <button class="sound" id="sound" aria-pressed="false" aria-label="Ambient sound">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 9.5v5h3.5L12 18V6L7.5 9.5Z"/>
+            <path class="w" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/>
+            <path class="x" d="m16 10 4 4m0-4-4 4"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- STAGE 2: AI AUTOMATION SYSTEMS OVER FIXED VIDEO -->
+  <section class="stage-ai" id="stage-ai">
+    <div class="ai-block">
+      <h2 id="aiHeadline" aria-label="WE BUILD END-TO-END AI AUTOMATION SYSTEMS."></h2>
+      <p class="ai-sub" id="aiSub">We provide all-in-one AI automation services in one place.</p>
+    </div>
+  </section>
+
+  <!-- STAGE 3: NORA VALLE 3D COVER-FLOW DRUM (Click any cover to open site) -->
+  <section class="stage-nora" id="stage-nora" aria-label="Nora Valle 3D Cover-Flow">
+    <div class="nora-identity" style="top:76px;">
+      <div class="nora-name">NORA VALLE</div>
+      <div class="nora-links">
+        <a href="#">Instagram</a>
+        <a href="#">Twitter</a>
+        <a href="#">Email</a>
+      </div>
+    </div>
+    <div class="nora-spotlight" id="noraSpotlight">
+      <div class="nora-spotlight__eyebrow" id="spotMeta">01 / 12 · Lighting · Milan</div>
+      <div class="nora-spotlight__title" id="spotTitle">Atelier Vesper</div>
+      <p class="nora-spotlight__desc" id="spotDesc">Sticky split-screen hero, scroll-expanding Kelvin light halos, horizontal marquee &amp; bento grid.</p>
+      <a class="nora-spotlight__link" id="spotLink" href="./site-01-atelier-vesper/index.html">Open Website →</a>
+    </div>
+    <div class="nora-connector" id="noraConnector" aria-hidden="true"></div>
+    <div class="nora-cartoon" aria-hidden="true">
+      <div class="nora-cartoon__bubble">Psst! Scroll on the wheel to see our sample websites!</div>
+      <svg class="nora-cartoon__arrow" viewBox="0 0 48 34" fill="none">
+        <path d="M3 26 C 14 10, 28 8, 43 16" stroke="#2E2925" stroke-width="2.2" stroke-linecap="round"/>
+        <path d="M36 9 L 44 16 L 34 21" stroke="#2E2925" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <div class="nora-stage" id="noraStage"></div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer class="site-footer" id="site-footer">
+    <div class="site-footer__grid">
+      <div>
+        <div class="site-footer__title">FERNHALLOW · ARCHIVE</div>
+        <p class="site-footer__copy">
+          Eleven bespoke multi-page editorial websites, real-time WebGL atmospheres, and interactive 3D spatial showcases.
+        </p>
+      </div>
+      <div class="site-footer__col">
+        <span>Sites 01 – 06</span>
+        <a href="./site-01-atelier-vesper/index.html">01 · Atelier Vesper</a>
+        <a href="./site-02-koji-and-salt/index.html">02 · Koji &amp; Salt</a>
+        <a href="./site-03-solis-pavilions/index.html">03 · Solis Pavilions</a>
+        <a href="./site-04-monograph-press/index.html">04 · Monograph Press</a>
+        <a href="./site-05-verve-botanicals/index.html">05 · Verve Botanicals</a>
+        <a href="./site-06-forma-ceramics/index.html">06 · Forma Ceramics</a>
+      </div>
+      <div class="site-footer__col">
+        <span>Sites 07 – 11</span>
+        <a href="./site-07-nocturne-sound/index.html">07 · Nocturne Sound</a>
+        <a href="./site-08-alpine-thermal/index.html">08 · Alpine Thermal</a>
+        <a href="./site-09-loom-and-linen/index.html">09 · Loom &amp; Linen</a>
+        <a href="./site-10-kinetic-gallery/index.html">10 · Kinetic Gallery</a>
+        <a href="./site-11-fernhollow/index.html">11 · Fernhollow Standalone</a>
+      </div>
+      <div class="site-footer__col">
+        <span>Navigation</span>
+        <a href="#stage-valley">Back to Top ↑</a>
+        <a href="#stage-ai">AI Systems</a>
+        <a href="#stage-nora">3D Drum</a>
+      </div>
+    </div>
+    <div class="site-footer__bottom">
+      <span>Fernhollow Regenerative Studio &amp; Sample Sites Collection</span>
+      <span>© 2027 · All Rights Reserved</span>
+    </div>
+  </footer>
+
+  <div class="loader" id="loader"><span></span></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/lenis@1.1.14/dist/lenis.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/three@0.154.0/build/three.min.js"></script>
+  <script>
+  // Smooth weighted page scroll (pauses automatically when spinning the 3D drum)
+  let pageLenis = null;
+  window.__noraDrumWheelLock = false;
+  if (typeof Lenis === 'function') {
+    pageLenis = new Lenis({
+      duration: 1.15,
+      easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+      smoothWheel: true,
+      prevent: () => window.__noraDrumWheelLock === true,
+    });
+    (function lenisRaf(t) { pageLenis.raf(t); requestAnimationFrame(lenisRaf); })(performance.now());
+  }
+  /* ==========================================================================
+     1. STAGE 1: FERNHOLLOW NIGHT FLOWER VALLEY + SMOOTH SCROLL CROSSFADE
+     ========================================================================== */
+  (() => {
+    const container = document.querySelector('.js-canvas-container');
+    const valleyEl = document.getElementById('valley');
+    const loader = document.getElementById('loader');
+    const ui = document.getElementById('ui');
+    const mainHeader = document.getElementById('mainHeader');
+    const soundBtn = document.getElementById('sound');
+
+    const audio = {
+      ctx: null, gain: null, filter: null, muted: true, initialized: false,
+      init() {
+        if (this.initialized) return;
+        const AC = window.AudioContext || window.webkitAudioContext;
+        if (!AC) return;
+        this.ctx = new AC();
+        this.filter = this.ctx.createBiquadFilter();
+        this.filter.type = 'lowpass';
+        this.filter.frequency.value = 1800;
+        this.gain = this.ctx.createGain();
+        this.gain.gain.value = 0;
+        [110, 164.81, 220, 277.18].forEach((freq, i) => {
+          const osc = this.ctx.createOscillator();
+          const og = this.ctx.createGain();
+          osc.type = i % 2 === 0 ? 'sine' : 'triangle';
+          osc.frequency.value = freq;
+          og.gain.value = 0.045 / (i + 1);
+          osc.connect(og); og.connect(this.filter); osc.start();
+        });
+        this.filter.connect(this.gain);
+        this.gain.connect(this.ctx.destination);
+        this.initialized = true;
+      },
+      toggleMute() {
+        this.init();
+        if (!this.ctx) return true;
+        if (this.ctx.state === 'suspended') this.ctx.resume();
+        this.muted = !this.muted;
+        const now = this.ctx.currentTime;
+        this.gain.gain.cancelScheduledValues(now);
+        this.gain.gain.linearRampToValueAtTime(this.muted ? 0 : 0.35, now + 0.6);
+        return this.muted;
+      },
+      setMuffled(muffled) {
+        if (!this.ctx || !this.filter) return;
+        const now = this.ctx.currentTime;
+        this.filter.frequency.cancelScheduledValues(now);
+        this.filter.frequency.exponentialRampToValueAtTime(muffled ? 240 : 1800, now + 0.55);
+      }
+    };
+
+    soundBtn.addEventListener('click', () => {
+      const muted = audio.toggleMute();
+      soundBtn.setAttribute('aria-pressed', String(!muted));
+    });
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x020403);
+    scene.fog = new THREE.FogExp2(0x030605, 0.032);
+
+    const camera = new THREE.PerspectiveCamera(56, window.innerWidth / window.innerHeight, 0.1, 140);
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    container.appendChild(renderer.domElement);
+
+    const pathPoints = [];
+    for (let i = 0; i <= 24; i++) {
+      const t = i / 24;
+      pathPoints.push(new THREE.Vector3(Math.sin(t * Math.PI * 3.2) * 8, 2.6 + Math.cos(t * Math.PI * 2.4) * 0.7, -t * 140));
+    }
+    const cameraPath = new THREE.CatmullRomCurve3(pathPoints, true);
+    const valleyY = (x, z) => {
+      const corridor = Math.sin((-z / 140) * Math.PI * 3.2) * 8;
+      const dist = Math.abs(x - corridor);
+      return Math.pow(Math.min(dist / 16, 1.4), 1.8) * 6.5 + Math.sin(x * 0.25) * Math.cos(z * 0.22) * 0.65 - 0.6;
+    };
+
+    const COUNT = 5500;
+    const positions = new Float32Array(COUNT * 3), colors = new Float32Array(COUNT * 3), sizes = new Float32Array(COUNT), seeds = new Float32Array(COUNT);
+    const palette = [new THREE.Color('#f5efe2'), new THREE.Color('#d8e2c8'), new THREE.Color('#8bb896'), new THREE.Color('#e9d29c'), new THREE.Color('#7ca3b8')];
+    for (let i = 0; i < COUNT; i++) {
+      const z = -Math.random() * 140;
+      const corridor = Math.sin((-z / 140) * Math.PI * 3.2) * 8;
+      const x = corridor + (Math.random() - 0.5) * 44;
+      positions[i * 3] = x; positions[i * 3 + 1] = valleyY(x, z) + Math.random() * 0.45; positions[i * 3 + 2] = z;
+      const c = palette[Math.floor(Math.random() * palette.length)];
+      colors[i * 3] = c.r; colors[i * 3 + 1] = c.g; colors[i * 3 + 2] = c.b;
+      sizes[i] = 16 + Math.random() * 34; seeds[i] = Math.random() * Math.PI * 2;
+    }
+
+    const geo = new THREE.BufferGeometry();
+    geo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+    geo.setAttribute('aColor', new THREE.BufferAttribute(colors, 3));
+    geo.setAttribute('aSize', new THREE.BufferAttribute(sizes, 1));
+    geo.setAttribute('aSeed', new THREE.BufferAttribute(seeds, 1));
+
+    const uniforms = { uTime: { value: 0 }, uMouse: { value: new THREE.Vector2(99, 99) }, uDisperse: { value: 0 }, uPixelRatio: { value: Math.min(window.devicePixelRatio, 2) } };
+    const mat = new THREE.ShaderMaterial({
+      uniforms, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending,
+      vertexShader: `
+        attribute vec3 aColor; attribute float aSize; attribute float aSeed;
+        uniform float uTime; uniform vec2 uMouse; uniform float uDisperse; uniform float uPixelRatio;
+        varying vec3 vColor; varying float vGlow; varying float vSeed;
+        void main() {
+          vColor = aColor; vSeed = aSeed;
+          vec3 pos = position;
+          pos.x += sin(uTime * 0.9 + aSeed) * 0.16 + uDisperse * cos(aSeed * 3.1) * 3.8;
+          pos.y += cos(uTime * 0.7 + aSeed * 1.3) * 0.1 + uDisperse * (1.5 + sin(aSeed) * 2.2);
+          pos.z += uDisperse * sin(aSeed * 2.7) * 3.2;
+          vec4 mv = modelViewMatrix * vec4(pos, 1.0);
+          vec4 cp = projectionMatrix * mv;
+          vec2 ndc = cp.xy / max(0.001, cp.w);
+          vec2 diff = ndc - uMouse;
+          float push = smoothstep(0.42, 0.0, length(diff));
+          cp.xy += normalize(diff + vec2(0.0001)) * push * 0.18 * cp.w;
+          vGlow = push;
+          float depth = -mv.z;
+          float bloom = smoothstep(46.0, 4.0, depth);
+          gl_PointSize = (aSize * (0.35 + bloom * 0.95) * (1.0 + push * 0.6)) * uPixelRatio / max(1.0, depth * 0.25);
+          gl_Position = cp;
+        }`,
+      fragmentShader: `
+        varying vec3 vColor; varying float vGlow; varying float vSeed;
+        void main() {
+          vec2 uv = gl_PointCoord - 0.5; float r = length(uv);
+          if (r > 0.5) discard;
+          float petal = 0.32 + 0.14 * cos((atan(uv.y, uv.x) + vSeed) * 5.0);
+          float mask = smoothstep(petal, 0.05, r);
+          float core = smoothstep(0.18, 0.0, r);
+          vec3 col = mix(vColor, vec3(1.0, 0.98, 0.92), core * 0.7 + vGlow * 0.65);
+          gl_FragColor = vec4(col, (mask * 0.68 + core * 0.45) * (0.75 + vGlow * 0.5));
+        }`
+    });
+    scene.add(new THREE.Points(geo, mat));
+
+    let scrollProgress = 0, targetMouse = new THREE.Vector2(99, 99), currentMouse = new THREE.Vector2(99, 99), camTilt = new THREE.Vector2(0, 0);
+    let hoverTarget = 0, hoverCurrent = 0;
+
+    window.addEventListener('pointermove', (e) => {
+      targetMouse.x = (e.clientX / window.innerWidth) * 2 - 1;
+      targetMouse.y = -(e.clientY / window.innerHeight) * 2 + 1;
+    }, { passive: true });
+
+    // Extended Stage 1 scroll: cycle 3 text beats over the valley, then crossfade into Stage 2
+    const stageValley = document.getElementById('stage-valley');
+    const stageNora = document.getElementById('stage-nora');
+    const beats = Array.from(document.querySelectorAll('.fh-hero[data-beat]'));
+    let valleyActive = true;
+    window.addEventListener('scroll', () => {
+      const sy = window.scrollY;
+      const vh = window.innerHeight;
+      const totalSpan = Math.max(1, stageValley.offsetHeight - vh);
+      const p = Math.max(0, Math.min(1.2, sy / totalSpan));
+
+      const activeBeat = p < 0.34 ? 0 : p < 0.68 ? 1 : p < 0.98 ? 2 : -1;
+      beats.forEach((b, idx) => b.classList.toggle('is-hidden', idx !== activeBeat));
+
+      const fade = p <= 0.80 ? 1 : Math.max(0, 1 - (p - 0.80) / 0.25);
+      hoverTarget = p <= 0.80 ? 0 : Math.min(1.2, (p - 0.80) * 4.5);
+      valleyEl.style.opacity = fade.toFixed(3);
+      valleyActive = fade > 0.01;
+      valleyEl.style.visibility = valleyActive ? 'visible' : 'hidden';
+
+      scrollProgress = (sy / (vh * 5)) % 1;
+      if (mainHeader && stageNora) {
+        const noraTop = stageNora.getBoundingClientRect().top;
+        const noraBot = stageNora.getBoundingClientRect().bottom;
+        mainHeader.classList.toggle('is-light', noraTop <= 80 && noraBot > 80);
+      }
+    }, { passive: true });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+      uniforms.uPixelRatio.value = Math.min(window.devicePixelRatio || 1, 1.35);
+    });
+
+    requestAnimationFrame(() => {
+      setTimeout(() => { loader.classList.add('gone'); ui.classList.add('on'); }, 550);
+    });
+
+    const clock = new THREE.Clock();
+    (function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+      if (!valleyActive) return; // Pause GPU valley rendering when scrolled past Stage 1!
+      uniforms.uTime.value += dt;
+      hoverCurrent += (hoverTarget - hoverCurrent) * 0.05;
+      uniforms.uDisperse.value = hoverCurrent;
+
+      const p = (scrollProgress + uniforms.uTime.value * 0.004) % 1;
+      const pos = cameraPath.getPointAt(p);
+      const look = cameraPath.getPointAt((p + 0.03) % 1);
+      currentMouse.lerp(targetMouse, 0.08);
+      uniforms.uMouse.value.copy(currentMouse);
+      if (currentMouse.x < 2) {
+        camTilt.x += (currentMouse.x * 0.9 - camTilt.x) * 0.05;
+        camTilt.y += (currentMouse.y * 0.45 - camTilt.y) * 0.05;
+      }
+      camera.position.copy(pos);
+      camera.lookAt(look.x + camTilt.x, look.y + camTilt.y, look.z);
+      renderer.render(scene, camera);
+    })();
+  })();
+
+  /* ==========================================================================
+     2. STAGE 2: AI AUTOMATION SYSTEMS OVER FIXED VIDEO (WORD-BY-WORD FADEUP)
+     ========================================================================== */
+  (() => {
+    const words = "WE BUILD END-TO-END AI AUTOMATION SYSTEMS.".split(" ");
+    const h2 = document.getElementById('aiHeadline');
+    const sub = document.getElementById('aiSub');
+    words.forEach((w, i) => {
+      const s = document.createElement('span');
+      s.className = 'fade-word';
+      s.textContent = w;
+      s.style.transitionDelay = (0.15 + i * 0.08).toFixed(2) + 's';
+      h2.appendChild(s);
+    });
+
+    const io = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting) {
+        h2.querySelectorAll('.fade-word').forEach(el => el.classList.add('is-in'));
+        sub.classList.add('is-in');
+        io.disconnect();
+      }
+    }, { threshold: 0.2 });
+    io.observe(document.getElementById('stage-ai'));
+  })();
+
+  /* ==========================================================================
+     3. STAGE 3: NORA VALLE — INFINITE 3D COVER-FLOW DRUM (OPENS ALL 10 SITES)
+     ========================================================================== */
+  (() => {
+    const section = document.getElementById('stage-nora');
+    const stage = document.getElementById('noraStage');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const forceCSS = new URLSearchParams(window.location.search).has('css');
+
+    const SITE_ROUTES = [
+      { label: '01 · Atelier Vesper — 2026', title: 'Atelier Vesper', meta: '01 / 12 · Lighting · Milan', desc: 'Sticky split-screen hero, scroll-expanding Kelvin light halos, horizontal marquee & bento grid.', url: './site-01-atelier-vesper/index.html', img: './assets/interior-01.jpg', bg: '#F6F2EC', ink: '#181615', accent: '#C85A32' },
+      { label: '02 · Koji & Salt — 2026', title: 'Koji & Salt', meta: '02 / 12 · Dining · Kyoto', desc: 'Centered arched spine, scroll-parting curtain reveal & tasting progression ledger.', url: './site-02-koji-and-salt/index.html', img: './assets/culinary-01.jpg', bg: '#F8F7F4', ink: '#14213D', accent: '#E07A5F' },
+      { label: '03 · Solis Pavilions — 2026', title: 'Solis Pavilions', meta: '03 / 12 · Retreats · Marfa', desc: 'Full-bleed panoramic hero & vertical-to-horizontal scrubbed panorama track.', url: './site-03-solis-pavilions/index.html', img: './assets/nature-02.jpg', bg: '#E6DDD0', ink: '#2B2118', accent: '#9E5B24' },
+      { label: '04 · Monograph Press — 2026', title: 'Monograph Press', meta: '04 / 12 · Publishing · Zurich', desc: 'Swiss TOC index with cursor-following preview & 3D scroll-fanned card deck.', url: './site-04-monograph-press/index.html', img: './assets/minimal-02.jpg', bg: '#F4F4F0', ink: '#1A365D', accent: '#D6402B' },
+      { label: '05 · Verve Botanicals — 2026', title: 'Verve Botanicals', meta: '05 / 12 · Apothecary · Grasse', desc: 'Triple-arch portal hero & organic liquid-droplet morphing scroll stage.', url: './site-05-verve-botanicals/index.html', img: './assets/nature-01.jpg', bg: '#DCE2DC', ink: '#2D1E2F', accent: '#B87333' },
+      { label: '06 · Forma Ceramics — 2026', title: 'Forma Ceramics', meta: '06 / 12 · Stoneware · Lisbon', desc: 'Dark 3-column mosaic, 360° rotating kiln wheel & live 20°C→1300°C counter.', url: './site-06-forma-ceramics/index.html', img: './assets/craft-01.jpg', bg: '#121212', ink: '#EAE4DC', accent: '#C87D55' },
+      { label: '07 · Nocturne Sound — 2026', title: 'Nocturne Sound', meta: '07 / 12 · Listening Bar · Berlin', desc: 'Spinning vinyl turntable hero & scroll-reactive 20-bar acoustic equalizer.', url: './site-07-nocturne-sound/index.html', img: './assets/interior-02.jpg', bg: '#0D1321', ink: '#E8DFCA', accent: '#C94C4C' },
+      { label: '08 · Alpine Thermal — 2026', title: 'Alpine Thermal', meta: '08 / 12 · Bathhouse · Vals', desc: 'Full-screen sticky curtain-over-curtain chapter stacking (Stone, Steam, Glacier).', url: './site-08-alpine-thermal/index.html', img: './assets/arch-01.jpg', bg: '#EBF0F2', ink: '#1F2933', accent: '#2C7A7B' },
+      { label: '09 · Loom & Linen — 2026', title: 'Loom & Linen', meta: '09 / 12 · Tailoring · Antwerp', desc: 'Opposing-direction dual lookbook columns & tightening warp/weft thread grid.', url: './site-09-loom-and-linen/index.html', img: './assets/minimal-01.jpg', bg: '#EFECE6', ink: '#5C1A1B', accent: '#8F2D2F' },
+      { label: '10 · Kinetic Gallery — 2026', title: 'Kinetic Gallery', meta: '10 / 12 · Art · Copenhagen', desc: '4-quadrant Swiss poster hero, 3D spatial prism plane stage & live exhibition filter.', url: './site-10-kinetic-gallery/index.html', img: './assets/arch-02.jpg', bg: '#FFFFFF', ink: '#0A0A0A', accent: '#4D7C0F' },
+      { label: '11 · Fernhollow 3D — 2026', title: 'Fernhollow', meta: '11 / 12 · 3D WebGL · Studio', desc: 'Full-screen Three.js r154 night flower valley, generative audio & particle dispersion.', url: './site-11-fernhollow/index.html', img: './assets/studio-01.jpg', bg: '#050806', ink: '#f5efe2', accent: '#8bb896' },
+      { label: '12 · Fernhollow AI — 2026', title: 'AI Automation Systems', meta: '12 / 12 · Interactive · Motion', desc: 'Motion-responsive WebGL fluid ribbon stage with staggered Helvetica Now Var FadeUp.', url: '#stage-ai', img: './assets/craft-02.jpg', bg: '#0B101B', ink: '#FFFFFF', accent: '#7CA3B8' },
+    ];
+
+    const spotlightEl = document.getElementById('noraSpotlight');
+    const connectorEl = document.getElementById('noraConnector');
+    const spotMeta = document.getElementById('spotMeta');
+    const spotTitle = document.getElementById('spotTitle');
+    const spotDesc = document.getElementById('spotDesc');
+    const spotLink = document.getElementById('spotLink');
+    let activeCoverIdx = -1;
+
+    function updateConnector(activeFocus) {
+      if (!connectorEl) return;
+      const activeWidth = 282 * k * (1 + activeFocus * 0.78);
+      const targetX = cx - activeWidth * 0.5 - 14;
+      const startX = 405;
+      const len = Math.max(0, targetX - startX);
+      connectorEl.style.width = len + 'px';
+      connectorEl.style.opacity = len > 24 ? '1' : '0';
+    }
+
+    function updateSpotlight(idx) {
+      if (idx === activeCoverIdx || idx < 0 || !SITE_ROUTES[idx]) return;
+      activeCoverIdx = idx;
+      const item = SITE_ROUTES[idx];
+      spotlightEl.classList.add('is-switching');
+      setTimeout(() => {
+        spotMeta.textContent = item.meta;
+        spotTitle.textContent = item.title;
+        spotDesc.textContent = item.desc;
+        spotLink.setAttribute('href', item.url);
+        spotlightEl.classList.remove('is-switching');
+      }, 110);
+    }
+
+    function getTileUV(idx0Based) {
+      const col = idx0Based % 4, row = Math.floor(idx0Based / 4);
+      return { u0: col / 4, u1: (col + 1) / 4, v0: row / 3, v1: (row + 1) / 3 };
+    }
+
+    function buildSnapshotAtlas(onReady) {
+      const TILE = 512;
+      const atlas = document.createElement('canvas');
+      atlas.width = TILE * 4;
+      atlas.height = TILE * 3;
+      const ctx = atlas.getContext('2d');
+      let loaded = 0;
+
+      SITE_ROUTES.forEach((site, i) => {
+        const col = i % 4, row = Math.floor(i / 4);
+        const ox = col * TILE, oy = row * TILE;
+
+        const drawTile = (photo) => {
+          ctx.fillStyle = site.bg;
+          ctx.fillRect(ox, oy, TILE, TILE);
+
+          ctx.fillStyle = site.ink;
+          ctx.font = '600 16px Montserrat, sans-serif';
+          ctx.fillText(site.title.toUpperCase(), ox + 28, oy + 38);
+          ctx.fillStyle = site.accent;
+          ctx.beginPath();
+          ctx.arc(ox + TILE - 36, oy + 32, 7, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.strokeStyle = site.ink;
+          ctx.globalAlpha = 0.14;
+          ctx.beginPath();
+          ctx.moveTo(ox + 28, oy + 54);
+          ctx.lineTo(ox + TILE - 28, oy + 54);
+          ctx.stroke();
+          ctx.globalAlpha = 1;
+
+          const ix = ox + 28, iy = oy + 74, iw = TILE - 56, ih = 300;
+          if (photo) {
+            ctx.save();
+            ctx.beginPath();
+            ctx.rect(ix, iy, iw, ih);
+            ctx.clip();
+            const scale = Math.max(iw / photo.width, ih / photo.height);
+            const dw = photo.width * scale, dh = photo.height * scale;
+            ctx.drawImage(photo, ix + (iw - dw) / 2, iy + (ih - dh) / 2, dw, dh);
+            ctx.restore();
+          }
+
+          ctx.fillStyle = site.ink;
+          ctx.font = '500 28px Inter, sans-serif';
+          ctx.fillText(site.title, ox + 28, oy + 418);
+          ctx.globalAlpha = 0.65;
+          ctx.font = '400 14px Inter, sans-serif';
+          ctx.fillText(site.meta, ox + 28, oy + 446);
+          ctx.globalAlpha = 1;
+
+          ctx.fillStyle = site.accent;
+          ctx.fillRect(ox + 28, oy + 468, 56, 4);
+
+          loaded++;
+          if (loaded === SITE_ROUTES.length) onReady(atlas);
+        };
+
+        const im = new Image();
+        im.onload = () => drawTile(im);
+        im.onerror = () => drawTile(null);
+        im.src = site.img;
+      });
+    }
+
+    const REST_ANGLE = 0;
+    let drumAngle = reducedMotion ? REST_ANGLE : REST_ANGLE - 60;
+    let targetAngle = REST_ANGLE;
+    let velocity = 0;
+    let hasEntered = false;
+    const OMEGA = 8.5;
+    let k = 1, dpr = 1, stageW = 0, stageH = 0, cx = 0, cy = 0, needsDraw = true;
+
+    function computeLayout() {
+      const vw = section.clientWidth, vh = section.clientHeight;
+      const portrait = vw < 820 && vh > vw;
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      stageW = stage.clientWidth; stageH = stage.clientHeight;
+      if (portrait) {
+        k = Math.min((vh - 92) / 900, (0.64 * vw) / 282);
+        cx = stageW * 0.5; cy = stageH * 0.5;
+      } else {
+        k = Math.min(vh / 900, (0.30 * vw) / 282);
+        cx = stageW * 0.7076; cy = stageH * 0.5;
+      }
+      needsDraw = true;
+    }
+    computeLayout();
+
+    const SRC_SHEET = 'https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20261119_114114_a64c89f4-eb85-4b22-a317-d87931718097.png';
+    const reqW = Math.min(3312, Math.max(1600, Math.ceil((282 * k * dpr * 4 * 1.25) / 200) * 200));
+    const SHEET_URL = `https://images.higgs.ai/?default=1&output=webp&url=${encodeURIComponent(SRC_SHEET)}&w=${reqW}&q=85`;
+
+    const noraObs = new IntersectionObserver((entries) => {
+      if (entries[0].isIntersecting && !hasEntered) {
+        hasEntered = true;
+        document.documentElement.classList.add('ready');
+        needsDraw = true;
+      }
+    }, { threshold: 0.25 });
+    noraObs.observe(section);
+    setTimeout(() => { if (!hasEntered) document.documentElement.classList.add('ready'); }, 1500);
+
+    let canvas = null, gl = null;
+    if (!forceCSS) {
+      canvas = document.createElement('canvas');
+      gl = canvas.getContext('webgl2', { antialias: true, alpha: false });
+    }
+
+    if (gl) {
+      stage.appendChild(canvas);
+      const vsSrc = `#version 300 es
+        in vec2 aPos; uniform vec2 uRes, uCenter, uSize; uniform float uTheta, uR, uPersp, uYOffset, uFlipV; uniform vec4 uUvRect; out vec2 vUv;
+        void main() {
+          float x = aPos.x * uSize.x, y = aPos.y * uSize.y + uYOffset, c = cos(uTheta), s = sin(uTheta);
+          float Y = y * c - uR * s, Z = y * s + uR * c - uR, w = (uPersp - Z) / uPersp;
+          vec2 ndc = vec2(((uCenter.x + x / w) / uRes.x) * 2.0 - 1.0, 1.0 - ((uCenter.y + Y / w) / uRes.y) * 2.0);
+          gl_Position = vec4(ndc, -Z / (uPersp * 2.0), 1.0);
+          vec2 uv = aPos + 0.5; if (uFlipV > 0.5) uv.y = 1.0 - uv.y;
+          vUv = mix(uUvRect.xy, uUvRect.zw, uv);
+        }`;
+      const fsSrc = `#version 300 es
+        precision highp float; in vec2 vUv; uniform sampler2D uTex; uniform float uUseTex, uIsCaption; out vec4 outColor;
+        void main() {
+          if (uUseTex < 0.5) { outColor = vec4(0.725, 0.682, 0.635, 1.0); return; }
+          vec4 tex = texture(uTex, vUv);
+          if (uIsCaption > 0.5) { if (tex.a < 0.01) discard; outColor = tex; }
+          else { outColor = vec4(tex.rgb, 1.0); }
+        }`;
+      const compile = (t, s) => { const sh = gl.createShader(t); gl.shaderSource(sh, s); gl.compileShader(sh); return sh; };
+      const prog = gl.createProgram();
+      gl.attachShader(prog, compile(gl.VERTEX_SHADER, vsSrc));
+      gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fsSrc));
+      gl.linkProgram(prog); gl.useProgram(prog);
+
+      const buf = gl.createBuffer();
+      gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-0.5,-0.5, 0.5,-0.5, -0.5,0.5, 0.5,0.5]), gl.STATIC_DRAW);
+      const aPos = gl.getAttribLocation(prog, 'aPos');
+      gl.enableVertexAttribArray(aPos); gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
+
+      const U = {};
+      ['uRes','uCenter','uSize','uTheta','uR','uPersp','uYOffset','uUvRect','uFlipV','uUseTex','uIsCaption','uTex'].forEach(n => U[n] = gl.getUniformLocation(prog, n));
+
+      let sheetTex = null;
+      buildSnapshotAtlas((atlasCanvas) => {
+        sheetTex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, sheetTex);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, false);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, atlasCanvas);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+        if (aniso) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, Math.min(8, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)));
+        needsDraw = true;
+      });
+
+      let capTex = null;
+      const capW = 512, capH = 64;
+      document.fonts.ready.then(() => {
+        const c2d = document.createElement('canvas');
+        c2d.width = capW * 4; c2d.height = capH * 12 * 4;
+        const ctx = c2d.getContext('2d');
+        ctx.scale(4, 4); ctx.font = '400 9.3px Inter, sans-serif'; ctx.fillStyle = '#6E655E'; ctx.textBaseline = 'top';
+        SITE_ROUTES.forEach((r, idx) => ctx.fillText(r.label, 0, idx * capH + 4));
+        capTex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, capTex);
+        gl.pixelStorei(gl.UNPACK_PREMULTIPLY_ALPHA_WEBGL, true);
+        gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c2d);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        needsDraw = true;
+      });
+
+      function resizeGL() {
+        computeLayout();
+        canvas.width = Math.round(stageW * dpr);
+        canvas.height = Math.round(stageH * dpr);
+        gl.viewport(0, 0, canvas.width, canvas.height);
+      }
+      window.addEventListener('resize', resizeGL);
+      resizeGL();
+
+      window.__drawDrum = () => {
+        gl.clearColor(0.9608, 0.9412, 0.9098, 1.0);
+        gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+        gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.disable(gl.BLEND);
+
+        const R = 698 * k, persp = 1510 * k, sz = 282 * k;
+        gl.uniform2f(U.uRes, stageW, stageH);
+        gl.uniform2f(U.uCenter, cx, cy);
+        gl.uniform1f(U.uR, R);
+        gl.uniform1f(U.uPersp, persp);
+
+        if (sheetTex) {
+          gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, sheetTex);
+          gl.uniform1i(U.uTex, 0); gl.uniform1f(U.uUseTex, 1.0);
+        } else { gl.uniform1f(U.uUseTex, 0.0); }
+        gl.uniform1f(U.uIsCaption, 0.0); gl.uniform2f(U.uSize, sz, sz); gl.uniform1f(U.uYOffset, 0.0);
+
+        const frontCovers = [];
+        let closestIdx = 0, closestDist = 999, closestFocus = 0;
+        for (let i = 0; i < 12; i++) {
+          const deg = drumAngle - 30 * i;
+          const wrapped = ((deg + 180) % 360 + 360) % 360 - 180;
+          const absDeg = Math.abs(wrapped);
+          const rad = (deg * Math.PI) / 180;
+          const isBack = Math.cos(rad) * (1510 + 698) <= 698;
+          // Dramatically zoom the centered front cover (up to +48% larger)
+          const focus = isBack ? 0 : Math.max(0, 1 - absDeg / 24);
+          if (absDeg < closestDist) { closestDist = absDeg; closestIdx = i; closestFocus = focus; }
+          const zoomSz = sz * (1 + focus * 0.78);
+
+          const uv = getTileUV(i);
+          gl.uniform2f(U.uSize, zoomSz, zoomSz);
+          gl.uniform1f(U.uTheta, rad);
+          gl.uniform4f(U.uUvRect, uv.u0, uv.v0, uv.u1, uv.v1);
+          gl.uniform1f(U.uFlipV, isBack ? 1.0 : 0.0);
+          gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          if (!isBack) frontCovers.push({ i, rad, focus, zoomSz });
+        }
+        updateSpotlight(closestIdx);
+        updateConnector(closestFocus);
+
+        if (capTex) {
+          gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+          gl.bindTexture(gl.TEXTURE_2D, capTex);
+          gl.uniform1f(U.uUseTex, 1.0); gl.uniform1f(U.uIsCaption, 1.0); gl.uniform1f(U.uFlipV, 0.0);
+          const cw = capW * k, ch = capH * k;
+          gl.uniform2f(U.uSize, cw, ch);
+          frontCovers.forEach(({ i, rad, zoomSz }) => {
+            gl.uniform2f(U.uCenter, cx + (-zoomSz * 0.5 - 11 * k) + cw * 0.5, cy);
+            gl.uniform1f(U.uYOffset, (zoomSz * 0.5 + 9 * k) + ch * 0.5);
+            gl.uniform1f(U.uTheta, rad);
+            gl.uniform4f(U.uUvRect, 0, i / 12, 1, (i + 1) / 12);
+            gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+          });
+          gl.depthMask(true); gl.disable(gl.BLEND);
+        }
+      };
+    } else {
+      const root = document.createElement('div'); root.className = 'css-drum-root';
+      const rot = document.createElement('div'); rot.className = 'css-drum-rot';
+      root.appendChild(rot); stage.appendChild(root);
+      const faces = [];
+      for (let i = 0; i < 12; i++) {
+        const uv = getTileUV(i);
+        const f = document.createElement('div'); f.className = 'css-face';
+        const cap = document.createElement('span'); cap.className = 'css-caption'; cap.textContent = SITE_ROUTES[i].label;
+        f.appendChild(cap); rot.appendChild(f); faces.push({ el: f, cap, i, uv });
+      }
+      buildSnapshotAtlas((atlasCanvas) => {
+        const dataUrl = atlasCanvas.toDataURL('image/png');
+        faces.forEach(({ el }) => { el.style.backgroundImage = `url(${dataUrl})`; });
+        needsDraw = true;
+      });
+      window.__drawDrum = () => {
+        computeLayout();
+        const R = 698 * k, persp = 1510 * k, sz = 282 * k;
+        stage.style.perspective = `${persp}px`; stage.style.perspectiveOrigin = `${cx}px ${cy}px`;
+        root.style.left = `${cx}px`; root.style.top = `${cy}px`;
+        root.style.transform = `translateZ(${-R}px)`; rot.style.transform = `rotateX(${drumAngle}deg)`;
+        let closestIdx = 0, closestDist = 999, closestFocus = 0;
+        faces.forEach(({ el, cap, i, uv }) => {
+          const deg = drumAngle - 30 * i;
+          const wrapped = ((deg + 180) % 360 + 360) % 360 - 180;
+          const absDeg = Math.abs(wrapped);
+          const focus = Math.max(0, 1 - absDeg / 24);
+          if (absDeg < closestDist) { closestDist = absDeg; closestIdx = i; closestFocus = focus; }
+          const zoomSz = sz * (1 + focus * 0.78);
+          el.style.width = `${zoomSz}px`; el.style.height = `${zoomSz}px`; el.style.marginLeft = `${-zoomSz/2}px`; el.style.marginTop = `${-zoomSz/2}px`;
+          el.style.transform = `rotateX(${-30 * i}deg) translateZ(${R}px)`;
+          const bw = zoomSz / (uv.u1 - uv.u0), bh = zoomSz / (uv.v1 - uv.v0);
+          el.style.backgroundSize = `${bw}px ${bh}px`; el.style.backgroundPosition = `${-uv.u0 * bw}px ${-uv.v0 * bh}px`;
+          cap.style.fontSize = `${9.3 * k}px`; cap.style.left = `${-11 * k}px`; cap.style.top = `${zoomSz + 9 * k}px`;
+        });
+        updateSpotlight(closestIdx);
+      };
+      window.addEventListener('resize', () => { needsDraw = true; });
+    }
+
+    function isNearDrum(clientX) {
+      const rect = stage.getBoundingClientRect();
+      const px = clientX - rect.left;
+      return Math.abs(px - cx) <= 230 * k;
+    }
+
+    // Update cursor & Lenis wheel lock so scrolling near the drum ONLY spins the drum
+    section.addEventListener('pointermove', (e) => {
+      const near = isNearDrum(e.clientX);
+      window.__noraDrumWheelLock = near;
+      if (!dragging) {
+        stage.style.cursor = near ? 'grab' : 'default';
+      }
+    }, { passive: true });
+    section.addEventListener('pointerleave', () => {
+      window.__noraDrumWheelLock = false;
+    });
+
+    // Wheel spins the 3D drum ONLY when cursor is on or nearby the drum;
+    // scrolling anywhere outside the drum scrolls the page normally back up!
+    section.addEventListener('wheel', (e) => {
+      if (!isNearDrum(e.clientX)) {
+        window.__noraDrumWheelLock = false;
+        return;
+      }
+      window.__noraDrumWheelLock = true;
+      e.preventDefault();
+      e.stopPropagation();
+      let dy = e.deltaY;
+      if (e.deltaMode === 1) dy *= 16;
+      else if (e.deltaMode === 2) dy *= window.innerHeight;
+      targetAngle += dy * (30 / (329 * k));
+      if (reducedMotion) { drumAngle = targetAngle; needsDraw = true; }
+    }, { passive: false });
+
+    let dragging = false, lastY = 0, lastTime = 0, dragDist = 0, dragVel = 0;
+    section.addEventListener('pointerdown', (e) => {
+      if (e.target.closest('a') || !isNearDrum(e.clientX)) return;
+      dragging = true; stage.style.cursor = 'grabbing';
+      lastY = e.clientY; lastTime = performance.now(); dragDist = 0; dragVel = 0;
+      targetAngle = drumAngle; velocity = 0;
+    });
+    window.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const now = performance.now(), dy = e.clientY - lastY, dt = Math.max(1, now - lastTime) / 1000;
+      dragDist += Math.abs(dy);
+      const dDeg = -dy * (30 / (329 * k));
+      drumAngle += dDeg; targetAngle = drumAngle;
+      dragVel = 0.7 * (dDeg / dt) + 0.3 * dragVel;
+      lastY = e.clientY; lastTime = now; needsDraw = true;
+    });
+    window.addEventListener('pointerup', (e) => {
+      if (!dragging) return;
+      dragging = false;
+      if (dragDist < 6) {
+        const rect = stage.getBoundingClientRect(), py = e.clientY - rect.top;
+        let bestIdx = -1, bestDist = 1e9;
+        for (let i = 0; i < 12; i++) {
+          const rad = ((drumAngle - 30 * i) * Math.PI) / 180;
+          if (Math.cos(rad) * (1510 + 698) <= 698) continue;
+          const R = 698 * k, persp = 1510 * k;
+          const Y = -R * Math.sin(rad), Z = R * Math.cos(rad) - R;
+          const sy = cy + Y / ((persp - Z) / persp);
+          const d = Math.abs(py - sy);
+          if (d < bestDist && d < 160 * k) { bestDist = d; bestIdx = i; }
+        }
+        if (bestIdx >= 0 && SITE_ROUTES[bestIdx]) {
+          const dest = SITE_ROUTES[bestIdx].url;
+          if (dest.startsWith('#')) document.querySelector(dest).scrollIntoView({ behavior: 'smooth' });
+          else window.location.href = dest;
+        }
+        return;
+      }
+      if (!reducedMotion && (performance.now() - lastTime) < 90) {
+        velocity = dragVel;
+        targetAngle = drumAngle + (velocity * 2) / OMEGA;
+      }
+    });
+
+    window.addEventListener('keydown', (e) => {
+      const rect = section.getBoundingClientRect();
+      if (rect.top > window.innerHeight * 0.6 || rect.bottom < 0) return;
+      if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') { e.preventDefault(); targetAngle += 30; }
+      else if (e.key === 'ArrowUp' || e.key === 'PageUp') { e.preventDefault(); targetAngle -= 30; }
+      if (reducedMotion) { drumAngle = targetAngle; needsDraw = true; }
+    });
+
+    let prevT = performance.now();
+    (function tick(now) {
+      requestAnimationFrame(tick);
+      let dt = Math.min(64, now - prevT) / 1000; prevT = now;
+      if (!dragging && !reducedMotion && hasEntered) {
+        const diff = targetAngle - drumAngle;
+        if (Math.abs(diff) > 0.0005 || Math.abs(velocity) > 0.01) {
+          let rem = dt;
+          while (rem > 0) {
+            const step = Math.min(0.004, rem);
+            const acc = OMEGA * OMEGA * (targetAngle - drumAngle) - 2 * OMEGA * velocity;
+            velocity += acc * step; drumAngle += velocity * step; rem -= step;
+          }
+          needsDraw = true;
+        } else if (drumAngle !== targetAngle) {
+          drumAngle = targetAngle; velocity = 0; needsDraw = true;
+        }
+      }
+      if (needsDraw) { window.__drawDrum(); needsDraw = false; }
+    })(performance.now());
+  })();
+  </script>
+</body>
+</html>
